@@ -1,0 +1,38 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ruang Fokus · Syahid Abdurrahman</title><style>:root{--a:#aba0ff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#182028;background:#f6f5ef}main{width:min(92%,960px);margin:5vh auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px;font-weight:800;letter-spacing:-.04em;font-size:22px}small,footer{font-size:13px;font-weight:500;letter-spacing:0;color:#52585b}footer{margin-top:20px}article{display:grid;grid-template-columns:43% 57%;border:1px solid #182028;border-radius:28px;overflow:hidden;background:white;box-shadow:0 6px #182028}aside,section{padding:clamp(22px,4vw,44px)}aside{background:var(--a);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:46px}aside:before{content:'';position:absolute;width:430px;height:430px;top:-175px;right:-165px;border-radius:50%;background:repeating-radial-gradient(transparent 0 11px,#18202835 12px 13px)}i{display:grid;place-items:center;width:100px;height:100px;background:#182028;color:var(--a);border-radius:29px;font:bold 54px Arial;rotate:-10deg;box-shadow:4px 5px white;z-index:1}h1{font-size:clamp(44px,5vw,66px);letter-spacing:-.075em;line-height:1;margin:16px 0}p{margin:10px 0}h2{margin:0;font-size:22px;letter-spacing:-.04em}section,form,label{display:grid;gap:15px;align-content:center;min-width:0}label{gap:5px;font-size:14px;font-weight:600}.row>*{flex:1;min-width:0}input,button,select{width:100%;border-radius:13px;border:1px solid #ccc;padding:13px;font:inherit;color:inherit;background:white}input[type=range]{padding:0;accent-color:#182028}button{background:#182028;color:white;cursor:pointer;font-weight:650;border-color:#182028;transition:transform .2s}button:hover{transform:translateY(-2px)}button:disabled{opacity:.5;cursor:default}button.alt{background:white;color:#182028}output{display:block;background:color-mix(in srgb,var(--a) 24%,white);padding:18px;border-radius:16px;overflow-wrap:anywhere}b{display:block;font-size:clamp(24px,3vw,38px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}img{max-width:100%;max-height:220px;border-radius:12px;margin:auto}ul{padding:0;margin:0;max-height:220px;overflow:auto}li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}li button{width:auto;padding:4px 10px;margin-left:auto}#clock{font-size:clamp(55px,9vw,100px);text-align:center;line-height:1.2}@media(max-width:690px){article{display:block}aside{gap:10px}i{width:52px;height:52px;font-size:26px;border-radius:15px}main{margin:20px auto}input,select{font-size:16px}header small{display:none}h1{font-size:38px}}
+</style><main><header>Ruang Fokus<small>Timer produktivitas</small></header><article><aside><i aria-hidden="true">◷</i><div><h1>Ruang Fokus</h1><p>Bagi waktu belajar menjadi sesi fokus dan istirahat.</p></div></aside><section><h2 id="mode">Sesi fokus</h2><output><b id="clock">25:00</b></output><div class="row"><label>Fokus (menit)<input type="number" min="1" max="120" value="25" id="focus"></label><label>Jeda (menit)<input type="number" min="1" max="60" value="5" id="rest"></label></div><div class="row"><button id="toggle">Mulai</button><button id="reset" class="alt">Ulangi</button></div><button class="alt" id="switch">Beralih ke istirahat</button><small id="count">0 sesi fokus selesai</small></section></article><footer><span>© Syahid Abdurrahman</span><span>Diproses di perangkat ini</span></footer></main><script>'use strict';
+const $=id=>document.getElementById(id)
+const rp=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n)
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+
+
+let rest=false,end=0,left,count=0,started=false
+function display(){
+ const s=Math.ceil(left/1000)
+ $('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
+ document.title=$('clock').textContent+' · Ruang Fokus'
+ $('toggle').textContent=end?'Jeda':started?'Lanjutkan':'Mulai'
+ $('focus').disabled=$('rest').disabled=started
+}
+function reset(){
+ end=0;started=false
+ const input=$(rest?'rest':'focus')
+ left=Number(input.value)*60000
+ $('toggle').disabled=!input.value||!input.checkValidity()
+ if($('toggle').disabled)left=0
+ $('mode').textContent=rest?'Istirahat':'Sesi fokus'
+ $('switch').textContent=rest?'Beralih ke fokus':'Beralih ke istirahat'
+ display()
+}
+function tick(){
+ if(!end)return
+ left=Math.max(0,end-Date.now())
+ if(!left){
+ if(!rest)$('count').textContent=++count+' sesi fokus selesai'
+ rest=!rest;reset();$('mode').textContent+=' · Siap dimulai'
+ }else display()
+}
+$('toggle').onclick=()=>{if(end){tick();end=0}else{started=true;end=Date.now()+left}display()}
+$('reset').onclick=$('rest').oninput=$('focus').oninput=reset
+$('switch').onclick=()=>{rest=!rest;reset()}
+setInterval(tick,200);reset()</script></html>
